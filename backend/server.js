@@ -5,6 +5,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const { startSyncJob, runSync } = require('./jobs/sync.job');
+const { startAutoRefresh } = require('./services/catalog-snapshot.service');
 
 const app = express();
 const PORT = process.env.PORT || 3088;
@@ -77,4 +78,8 @@ app.listen(PORT, () => {
 
   const interval = parseInt(process.env.SYNC_INTERVAL_MINUTES) || 30;
   startSyncJob(interval);
+
+  // Build the discovery catalog snapshot now and keep it warm, so
+  // /api/x402-discovery never aggregates on the request path.
+  startAutoRefresh();
 });
